@@ -952,14 +952,14 @@ function timeRun(set,who){const n=set.qs.length,st={i:0,ans:Array(n).fill(null),
 /* ---------- ربط التبويبات ---------- */
 const _showMenu2=showMenu;
 showMenu=function(){clearInterval(window.__tmr);
- if(MENU_TAB==='diag'||MENU_TAB==='time'){idle=true;court.visible=false;board.visible=true;MODE='jack';$('hud').style.display='none';$('bhud').style.display='none';$('menu').classList.remove('off');
-  MENU_TAB==='diag'?showDiagMenu():showTimeMenu();
-  $('mp').insertAdjacentHTML('afterbegin',`<div class="tabs"><button class="tab" data-t="jack">🎴 جاكارو</button><button class="tab" data-t="ball">🏀 سلة</button><button class="tab ${MENU_TAB==='diag'?'on':''}" data-t="diag">📋 التشخيص</button><button class="tab ${MENU_TAB==='time'?'on':''}" data-t="time">⏱️ إدارة الوقت</button></div>`);
+ if(MENU_TAB==='time')MENU_TAB='diag';if(MENU_TAB==='diag'){idle=true;court.visible=false;board.visible=true;MODE='jack';$('hud').style.display='none';$('bhud').style.display='none';$('menu').classList.remove('off');
+  showDiagMenu();
+  $('mp').insertAdjacentHTML('afterbegin',`<div class="tabs"><button class="tab" data-t="jack">🎴 جاكارو</button><button class="tab" data-t="ball">🏀 سلة</button><button class="tab ${MENU_TAB==='diag'?'on':''}" data-t="diag">📋 التشخيص</button></div>`);
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{MENU_TAB=b.dataset.t;showMenu()});return}
  _showMenu2();
- const t=document.querySelector('.tabs');if(t&&!t.querySelector('[data-t="diag"]')){t.insertAdjacentHTML('beforeend',`<button class="tab" data-t="diag">📋 التشخيص</button><button class="tab" data-t="time">⏱️ إدارة الوقت</button>`);
+ const t=document.querySelector('.tabs');if(t&&!t.querySelector('[data-t="diag"]')){t.insertAdjacentHTML('beforeend',`<button class="tab" data-t="diag">📋 التشخيص</button>`);
   t.querySelectorAll('.tab').forEach(b=>{if(b.dataset.t==='jack')b.textContent='🎴 جاكارو';if(b.dataset.t==='ball')b.textContent='🏀 سلة';b.onclick=()=>{MENU_TAB=b.dataset.t;showMenu()}})}};
-try{const h=(location.hash||'').slice(1);if(h==='diag'||h==='time')MENU_TAB=h}catch(e){}
+try{const h=(location.hash||'').slice(1);if(h==='diag')MENU_TAB=h}catch(e){}
 
 /* ---------- لوحة المفاتيح والفأرة والشاشات الكبيرة ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>

@@ -751,7 +751,7 @@ function qBody(q){const tbl=q.tbl?'<table class="ldt">'+q.tbl.map(r=>'<tr>'+r.ma
  return `${q.ctx?`<div class="lctx">${fmt(q.ctx)}</div>`:''}${tbl}<div class="lq">${fmt(q.q)}</div>`}
 function doPrint(){document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),600)},120)}
 const PRT_HEAD=t=>`<div class="prt-only" style="border-bottom:2px solid #1f63b0;padding-bottom:6px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>المملكة العربية السعودية · وزارة التعليم · إدارة تعليم جدة · متوسطة الرازي</span><span>${today()}</span></div><div style="font-size:20px;font-weight:900;color:#1f63b0;margin-top:4px">${t}</div><div style="font-size:12px">شاهد أداء ومبادرة: التوجيه الطلابي بمتوسطة الرازي · خطة الخمسة والثلاثين (نافس)</div></div>`;
-const PRT_SIG=`<div class="prt-only" style="margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px;text-align:center"><div>التوجيه الطلابي<br><b>التوجيه الطلابي بمتوسطة الرازي</b><br><br>التوقيع: ................</div><div>رئيس لجنة الإنقاذ<br><b>..........................</b><br><br>التوقيع: ................</div><div>مدير المدرسة<br><b>د/ غالب العتيبي</b><br><br>التوقيع: ................</div></div>`;
+const PRT_SIG=`<div class="prt-only" style="margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:13px;text-align:center"><div>التوجيه الطلابي<br><b>التوجيه الطلابي بمتوسطة الرازي</b><br><br>التوقيع: ................</div><div>رئيس لجنة التميز<br><b>..........................</b><br><br>التوقيع: ................</div><div>مدير المدرسة<br><b>د/ غالب العتيبي</b><br><br>التوقيع: ................</div></div>`;
 
 /* ---------- حساب النتائج ---------- */
 function gScore(ses,g){const r={t:0,M:0,S:0,R:0,G:0,B:0,Y:0,n:{M:0,S:0,R:0,G:0,B:0,Y:0}};
@@ -846,7 +846,7 @@ function diagAnalysis(){const L=jLoad(DK).filter(s=>s.cur>=DQ.length);const pre=
  const draw=()=>{const a=merge(pick($('ap').value,pre)),b=merge(pick($('aq').value,post));
   if(!a||!b){$('aout').innerHTML=`<div class="lcard">${!a?'لا يوجد اختبار قبلي مكتمل. ':''}${!b?'لا يوجد اختبار بعدي مكتمل بعد. يُطبّق البعدي من تبويب «التشخيص» باختيار النوع «بعدي».':''}</div>`;return}
   const g=x=>a[x]>=100?0:(b[x]-a[x])/(100-a[x]);const gain=b.pct-a.pct,hg=g('pct');
-  const verdict=hg>=.7?['مرتفع','#21f0b2','حققت الخطة أثراً مرتفعاً: الفجوة أُغلقت بنسبة كبيرة.']:hg>=.3?['متوسط','#ffc23d','حققت الخطة أثراً متوسطاً: تحسن واضح، ويُستمر في التدريب على المهارات الأضعف.']:hg>0?['منخفض','#ff9b5e','الأثر منخفض: يُراجع توزيع المجاميع وزمن التدريب ونوع الأسئلة.']:['لا تحسن','#ff3d6e','لا يوجد تحسن: تُعاد دراسة الخطة مع لجنة الإنقاذ.'];
+  const verdict=hg>=.7?['مرتفع','#21f0b2','حققت الخطة أثراً مرتفعاً: الفجوة أُغلقت بنسبة كبيرة.']:hg>=.3?['متوسط','#ffc23d','حققت الخطة أثراً متوسطاً: تحسن واضح، ويُستمر في التدريب على المهارات الأضعف.']:hg>0?['منخفض','#ff9b5e','الأثر منخفض: يُراجع توزيع المجاميع وزمن التدريب ونوع الأسئلة.']:['لا تحسن','#ff3d6e','لا يوجد تحسن: تُعاد دراسة الخطة مع لجنة التميز.'];
   const row=(lbl,k)=>`<tr><td><b>${lbl}</b></td><td>${PCT(a[k])}</td><td>${PCT(b[k])}</td><td style="color:${b[k]-a[k]>=0?'#21f0b2':'#ff3d6e'};font-weight:900">${b[k]-a[k]>=0?'+':''}${AR(Math.round(b[k]-a[k]))}</td><td>${AR((g(k)).toFixed(2))}</td></tr>`;
   const names=[...new Set(a.gs.map(x=>x.name))].filter(n=>b.gs.some(y=>y.name===n));
   $('aout').innerHTML=PRT_HEAD('قياس أثر خطة الخمسة والثلاثين: الاختبار القبلي والبعدي')+`

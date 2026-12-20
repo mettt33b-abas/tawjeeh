@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}table.t 
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1 1 30%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.tabs .on{background:var(--b);color:#04101f;border-color:var(--b)}
 .rt{width:100%;border-collapse:collapse;font-size:13px}.rt th,.rt td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:center}.rt td:first-child,.rt th:first-child{text-align:right}
 .st{display:inline-block;width:14px;height:14px;border-radius:4px;margin:0 1px;vertical-align:middle}
-.st.done{background:#21f0b2}.st.open,.st.redeem{background:#ffc23d}.st.risk,.st.lost{background:#ff4d73}.st.soon{background:rgba(255,255,255,.15)}
+.st.done{background:#21f0b2}.st.open,.st.redeem{background:#ffc23d}.st.risk,.st.lost{background:#ff4d73}.st.soon,.st.pause{background:rgba(255,255,255,.15)}
 textarea{width:100%;min-height:150px;font:inherit;font-size:14px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line);line-height:1.8}
 .prt{display:none}
 @media print{
@@ -115,7 +115,7 @@ body.tv #tv{display:block}body.tv .w{display:none}
 .tvbig .n{font-size:20vh;font-weight:900;line-height:1;background:linear-gradient(90deg,#21f0b2,#3d8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tvbig p{font-size:3.6vh;font-weight:800;line-height:1.7}
 .tvbig img{width:34vh;border-radius:2vh;background:#fff;padding:1.5vh;justify-self:center}
-</style>
+.wk .pause{background:rgba(255,255,255,.08);border-style:dashed;color:#cfe0ff}</style>
 </head>
 <body>
 <div class="w" id="app">
@@ -142,7 +142,7 @@ async function admCall(code){const r=await fetch(API,{method:'POST',headers:{'Co
 const loading=t=>{V.innerHTML=`<div class="card" style="text-align:center;padding:40px">⏳ ${t||'لحظة…'}</div>`};
 function ring(v,max,col,lbl,sub){const p=Math.max(0,Math.min(1,v/max)),R=52,C=2*Math.PI*R;
  return `<div class="ring"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/><circle cx="65" cy="65" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 65 65)" style="filter:drop-shadow(0 0 6px ${col})"/><text x="65" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Tajawal">${AR(v)}</text><text x="65" y="94" text-anchor="middle" font-size="12" fill="#9fb3d1" font-family="Tajawal">من ${AR(max)}</text></svg><b>${lbl}</b>${sub?`<small>${sub}</small>`:''}</div>`}
-const WST={done:'✔ أنجزت',open:'🔥 مفتوح الآن',soon:'🔒 قريباً',risk:'⚠️ فاتك',lost:'✖ خسرته',redeem:'♻️ استرده الآن'};
+const WST={done:'✔ أنجزت',open:'🔥 مفتوح الآن',soon:'🔒 قريباً',risk:'⚠️ فاتك',lost:'✖ خسرته',redeem:'♻️ استرده الآن',pause:'⏸ بعد الإجازة'};
 let CFG=null, ME=null, SID=LS.get('sid',''), QS=[], ANS=[], QI=0, T0=0;
 
 /* ---------- الطالب ---------- */
@@ -167,7 +167,7 @@ function dash(){const b=ME.bal,tot=b.M+b.S+b.R;const op=ME.open;
  <p>${tot===60?'كل درجاتك محجوزة لك 💪 حافظ عليها.':risk?`فاتك ${AR(risk)} ${risk>1?'أسابيع':'أسبوع'} وخسرت درجاته، وتستطيع استردادها في أسبوع الاسترداد.`:'رصيدك الآن:'}</p></div>
  <div class="card"><div class="rings">${['M','S','R'].map(k=>ring(b[k],20,SUBC[k],SUBN[k],b[k]===20?'محجوزة كاملة':'')).join('')}</div>
  <div class="wk">${ME.weeks.map(w=>`<div class="${w.st}">الأسبوع ${AR(w.w)}<br>${WST[w.st]}</div>`).join('')}</div>
- ${op.length?op.map(w=>`<button class="btn${ME.weeks[w-1].st==='redeem'?' y':''}" onclick="startQ(${w})">${ME.weeks[w-1].st==='redeem'?'♻️ استرد الأسبوع '+AR(w):'🔥 ابدأ تحدي الأسبوع '+AR(w)}، ١٥ سؤالاً</button>`).join(''):`<p class="mut" style="text-align:center;margin-top:12px">${ME.cur<1?'التحدي يبدأ قريباً.':ME.cur>ME.weeks.length+1?'انتهى التحدي. درجاتك النهائية محفوظة.':'أنجزت تحدي هذا الأسبوع ✔. التحدي القادم يفتح يوم الأحد.'}</p>`}
+ ${op.length?op.map(w=>`<button class="btn${ME.weeks[w-1].st==='redeem'?' y':''}" onclick="startQ(${w})">${ME.weeks[w-1].st==='redeem'?'♻️ استرد الأسبوع '+AR(w):'🔥 ابدأ تحدي الأسبوع '+AR(w)}، ١٥ سؤالاً</button>`).join(''):`<p class="mut" style="text-align:center;margin-top:12px">${ME.pz?`التحدي متوقف مؤقتاً، ويكمل بعد الإجازة${ME.pTo?' يوم '+AR(fmtD(ME.pTo)):''}. درجاتك محفوظة.`:ME.cur<1?'التحدي يبدأ قريباً.':ME.cur>ME.weeks.length+1?'انتهى التحدي. درجاتك النهائية محفوظة.':'أنجزت تحدي هذا الأسبوع ✔. التحدي القادم يفتح يوم الأحد.'}</p>`}
  <p class="mut" style="margin-top:10px">كل أسبوع: ٥ أسئلة لكل مادة. المشاركة تحفظ لك ٣ درجات من كل ٥، والإجابات الصحيحة تكمل الباقي.</p></div>
  <button class="btn s" onclick="board()">🏆 لوحة الشرف</button>
  <button class="btn s" onclick="share()">📲 أرسل رصيدي لولي أمري</button>
@@ -204,7 +204,7 @@ function result(r){const m=r.res.m,n=r.res.n;const got=m.M+m.S+m.R;confetti();
  <details style="margin-top:10px;text-align:right"><summary style="cursor:pointer;font-weight:800;color:var(--g)">راجع إجاباتك</summary>${QS.map((q,i)=>`<div style="margin:10px 0;font-size:14px;line-height:1.8"><b>${AR(i+1)})</b> ${esc(q.q)}<br>${ANS[i]===r.res.key[i]?'✅':'❌'} الصحيح: ${LET[r.res.key[i]]}) ${esc(q.o[r.res.key[i]])}</div>`).join('')}</details>
  <button class="btn" onclick="share()">📲 أرسل النتيجة لولي أمري</button><button class="btn s" onclick="dash()">رجوع لرصيدي</button><button class="btn s" onclick="board()">🏆 لوحة الشرف</button></div>`;window.scrollTo(0,0)}
 async function board(){loading();let B;try{B=await call('board')}catch(e){toast(e.message);return home()}
- V.innerHTML=`<div class="hero"><span class="k">الأسبوع ${AR(Math.min(B.week,B.weeks))} من ${AR(B.weeks)}</span><h1 style="font-size:clamp(26px,6vw,38px)">لوحة الشرف</h1><p>شارك ${AR(B.act)} طالباً من ${AR(B.all)}</p></div>
+ V.innerHTML=`<div class="hero"><span class="k">${B.pz?'التحدي متوقف مؤقتاً حتى بعد الإجازة':'الأسبوع '+AR(Math.min(B.week,B.weeks))+' من '+AR(B.weeks)}</span><h1 style="font-size:clamp(26px,6vw,38px)">لوحة الشرف</h1><p>شارك ${AR(B.act)} طالباً من ${AR(B.all)}</p></div>
  <div class="card"><b>🏆 الأبطال</b><div class="hof" style="margin-top:8px">${B.top.length?B.top.map((t,i)=>`<div><span class="n">${AR(i+1)}</span><b>${esc(t.name)}</b><span class="mut">${AR(t.cls)} · ${AR(t.fin)}</span></div>`).join(''):'<p class="mut">كن أول بطل هذا الأسبوع!</p>'}</div></div>
  <div class="card race"><b>⚔️ سباق الفصول (نسبة الدرجات المحفوظة)</b>${B.race.map(r=>`<div><div style="display:flex;justify-content:space-between;font-weight:800"><span>${AR(r.k)}</span><span>${AR(r.pct)}٪ · شارك ${AR(r.act)}٪</span></div><div class="bar"><i style="width:${r.pct}%"></i></div></div>`).join('')}</div>
  <button class="btn s" onclick="home()">رجوع</button>`;window.scrollTo(0,0)}
@@ -228,26 +228,29 @@ function admView(){const L=REP.list,cls=[...new Set(L.map(s=>s.cls))].sort();con
   <table class="rt"><tr><th>الطالب</th><th>الأسابيع</th><th>رياضيات</th><th>علوم</th><th>لغتي</th><th>📸</th></tr>${S.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.weeks.map(w=>`<span class="st ${w}"></span>`).join('')}</td><td>${AR(s.fin.M)}</td><td>${AR(s.fin.S)}</td><td>${AR(s.fin.R)}</td><td>${s.ph?'✔':''}</td></tr>`).join('')}</table></div>`}).join('')+
   `<button class="btn" onclick="printRep()">🖨️ طباعة تقارير الفصول (PDF)</button><p class="mut" style="text-align:center;margin-top:6px">الدرجات المكتسبة فعلاً من ٢٠ لكل مادة، لرصدها في أعمال السنة.</p>`}
  if(ATAB==='msg'){const wk=curW();
-  const kick=`📢 *تحدي «العشرين المحجوزة»* — نافس للصف الثالث المتوسط\n\nولي الأمر الكريم،\nابنك لديه الآن *٢٠ درجة محجوزة* باسمه في كل مادة: الرياضيات، والعلوم، ولغتي (من أعمال السنة).\n\nيحافظ عليها بتحدٍّ أسبوعي قصير (١٥ سؤالاً، قرابة ١٥ دقيقة) من الجوال:\n${URL20}\n\n✅ المشاركة وحدها تحفظ له أغلب الدرجات.\n⚠️ إذا فاته أسبوع يخسر درجاته، ويستطيع استردادها في أسبوع الاسترداد.\n🏆 الأبطال تظهر صورهم على شاشة المدرسة.\n\nشجّعه يدخل اليوم 💪\nالتوجيه الطلابي بمتوسطة الرازي`;
+  const kick=`*تحدي «العشرين المحجوزة»* - نافس للصف الثالث المتوسط\n\nولي الأمر الكريم،\nابنك لديه الآن *٢٠ درجة محجوزة* باسمه في كل مادة: الرياضيات، والعلوم، ولغتي (من أعمال السنة).\n\nيحافظ عليها بتحدٍّ أسبوعي قصير (١٥ سؤالاً، قرابة ١٥ دقيقة) من الجوال:\n${URL20}\n\n- المشاركة وحدها تحفظ له أغلب الدرجات.\n- إذا فاته أسبوع يخسر درجاته، ويستطيع استردادها في أسبوع الاسترداد.\n- الأبطال تظهر صورهم على شاشة المدرسة.\n\nشجّعه يدخل اليوم.\nالتوجيه الطلابي بمتوسطة الرازي`;
   A.innerHTML=`<div class="card"><b>رسالة الإطلاق (لكل القروبات)</b><textarea id="m0">${esc(kick)}</textarea><button class="btn s" onclick="cp('m0')">نسخ</button></div>`+
   cls.map((k,i)=>{const S=L.filter(s=>s.cls===k);const done=S.filter(s=>s.weeks[wk-1]==='done');const pct=S.length?Math.round(100*done.length/S.length):0;
    const heroes=done.map(s=>s.name.split(/\s+/).slice(0,2).join(' '));
-   const t=`🏆 *أبطال فصل ${AR(k)}* في تحدي «العشرين المحجوزة» — الأسبوع ${AR(wk)}\n\n${heroes.length?heroes.map(h=>'⭐ '+h).join('\n'):'ننتظر أول بطل من الفصل!'}\n\nشارك ${AR(done.length)} من ${AR(S.length)} (${AR(pct)}٪).\nمن لم يدخل بعد ما زالت درجاته محجوزة له حتى نهاية الأسبوع، فلا يخليها تطير:\n${URL20}\n\nالتوجيه الطلابي بمتوسطة الرازي`;
+   const t=`*أبطال فصل ${AR(k)}* في تحدي «العشرين المحجوزة» - الأسبوع ${AR(wk)}\n\n${heroes.length?heroes.map(h=>'- '+h).join('\n'):'ننتظر أول بطل من الفصل!'}\n\nشارك ${AR(done.length)} من ${AR(S.length)} (${AR(pct)}٪).\nمن لم يدخل بعد ما زالت درجاته محجوزة له حتى نهاية الأسبوع، فلا يخليها تطير:\n${URL20}\n\nالتوجيه الطلابي بمتوسطة الرازي`;
    return `<div class="card"><b>قروب فصل ${AR(k)}</b><textarea id="m${i+1}">${esc(t)}</textarea><button class="btn s" onclick="cp('m${i+1}')">نسخ</button></div>`}).join('')+
   `<p class="mut" style="text-align:center">رسائل القروبات تذكر الأبطال فقط، ولا تذكر اسم من فاته الأسبوع.</p>`}
  if(ATAB==='tv'){A.innerHTML=`<div class="card"><b>📺 شاشة المدرسة</b><p class="mut">افتح هذا الرابط في متصفح التلفزيون، وسجّل دخول الموجه مرة واحدة عليه. الشاشة تتحدث كل ٣ دقائق وتعرض: سباق الفصول، والأبطال بصورهم، وعدد المشاركين، والباركود.</p>
   <textarea style="min-height:60px">${URL20}?tv=1</textarea><button class="btn" onclick="location.href='?tv=1'">افتح وضع الشاشة هنا</button></div>`}
  if(ATAB==='set'){A.innerHTML=`<div class="card"><label>تاريخ بداية الأسبوع الأول (يوم أحد)</label><input type="date" id="sd" value="${esc(REP.cfg.start)}">
-  <p class="mut">٤ أسابيع تحدٍّ، ثم الأسبوع الخامس للاسترداد، ثم يُغلق التحدي.</p>
+  <label>يتوقف التحدي من (يوم أحد)</label><input type="date" id="pf" value="${esc(REP.cfg.pFrom||'')}">
+  <label>يعود بعد الإجازة (يوم أحد) — اتركه فارغاً حتى يُعرف موعد العودة</label><input type="date" id="pt" value="${esc(REP.cfg.pTo||'')}">
+  <p class="mut">أسابيع التوقف والإجازة لا تُحسب. المجموع ٤ أسابيع تحدٍّ، ثم أسبوع للاسترداد، ثم يُغلق التحدي.${REP.cfg.pz?' <b style="color:var(--y)">التحدي الآن متوقف.</b>':' الأسبوع الحالي: '+AR(REP.cfg.week)+'.'}</p>
   <label class="ck"><input type="checkbox" id="son" ${REP.cfg.on?'checked':''}><span>التحدي مفتوح للطلاب</span></label><button class="btn" id="ss">حفظ</button></div>`;
-  $('ss').onclick=async()=>{try{await call('set',{start:$('sd').value,on:$('son').checked},TOK);toast('تم الحفظ');adm()}catch(e){toast(e.message)}}}}
-function curW(){const d=Math.floor((Date.now()-new Date(REP.cfg.start+'T00:00:00+03:00'))/864e5);return Math.max(1,Math.min(4,Math.floor(d/7)+1))}
+  $('ss').onclick=async()=>{try{await call('set',{start:$('sd').value,on:$('son').checked,pFrom:$('pf').value,pTo:$('pt').value},TOK);toast('تم الحفظ');adm()}catch(e){toast(e.message)}}}}
+function curW(){return Math.max(1,Math.min(4,REP.cfg.pz?REP.cfg.week-1:REP.cfg.week))}
+function fmtD(d){try{return new Date(d+'T12:00:00+03:00').toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}catch(e){return d}}
 function cp(id){const t=$(id);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('نُسخت الرسالة')}
 function printRep(){const L=REP.list,cls=[...new Set(L.map(s=>s.cls))].sort();const d=new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
  $('prt').innerHTML=cls.map(k=>{const S=L.filter(s=>s.cls===k).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   return `<div class="pp"><div class="hd"><div>المملكة العربية السعودية · وزارة التعليم<br>إدارة تعليم جدة · متوسطة الرازي</div><img src="${MOE}"><div style="text-align:left">العام الدراسي ١٤٤٨هـ<br>تحدي «العشرين المحجوزة» · نافس</div></div>
   <h2>تقرير فصل ${AR(k)} · درجات أعمال السنة المكتسبة من التحدي</h2>
-  <table><tr><th>م</th><th>اسم الطالب</th><th>أ١</th><th>أ٢</th><th>أ٣</th><th>أ٤</th><th>الرياضيات /٢٠</th><th>العلوم /٢٠</th><th>لغتي /٢٠</th></tr>${S.map((s,i)=>`<tr><td>${AR(i+1)}</td><td>${esc(s.name)}</td>${s.weeks.map(w=>`<td>${w==='done'?'✔':w==='soon'||w==='open'?'':'✖'}</td>`).join('')}<td><b>${AR(s.fin.M)}</b></td><td><b>${AR(s.fin.S)}</b></td><td><b>${AR(s.fin.R)}</b></td></tr>`).join('')}</table>
+  <table><tr><th>م</th><th>اسم الطالب</th><th>أ١</th><th>أ٢</th><th>أ٣</th><th>أ٤</th><th>الرياضيات /٢٠</th><th>العلوم /٢٠</th><th>لغتي /٢٠</th></tr>${S.map((s,i)=>`<tr><td>${AR(i+1)}</td><td>${esc(s.name)}</td>${s.weeks.map(w=>`<td>${w==='done'?'✔':w==='soon'||w==='open'||w==='pause'?'':'✖'}</td>`).join('')}<td><b>${AR(s.fin.M)}</b></td><td><b>${AR(s.fin.S)}</b></td><td><b>${AR(s.fin.R)}</b></td></tr>`).join('')}</table>
   <div class="sg"><div>التوجيه الطلابي<br><br>..................</div><div>معلم المادة<br><br>..................</div><div>مدير المدرسة · د/ غالب العتيبي<br><br>..................</div></div>
   <div class="ft"><span>التوجيه الطلابي بمتوسطة الرازي · لجنة التميز</span><span>${d}</span></div></div>`}).join('');
  setTimeout(()=>window.print(),200)}
@@ -255,7 +258,7 @@ function printRep(){const L=REP.list,cls=[...new Set(L.map(s=>s.cls))].sort();co
 /* ---------- الشاشة ---------- */
 let TVB=null,TVI=0;
 async function tvLoad(){try{TVB=await call('tv',{},TOK)}catch(e){}}
-function tvRender(){if(!TVB)return;const B=TVB;const hd=`<div class="tvhd"><span>متوسطة الرازي · التوجيه الطلابي · الأسبوع ${AR(Math.min(B.week,B.weeks))} من ${AR(B.weeks)}</span><img src="${MOE}"></div>`;
+function tvRender(){if(!TVB)return;const B=TVB;const hd=`<div class="tvhd"><span>متوسطة الرازي · التوجيه الطلابي · ${B.pz?'التحدي متوقف حتى بعد الإجازة':'الأسبوع '+AR(Math.min(B.week,B.weeks))+' من '+AR(B.weeks)}</span><img src="${MOE}"></div>`;
  const pct=B.all?Math.round(100*B.act/B.all):0;
  const S=[
   `<div class="sl">${hd}<h2>تحدي «العشرين المحجوزة»</h2><div class="tvbig"><div><div class="n">${AR(B.act)}</div><p>طالباً حافظوا على درجاتهم من ${AR(B.all)} (${AR(pct)}٪)<br><span style="color:#ffc23d">٢٠ درجة محجوزة لك في كل مادة. لا تخلّيها تطير!</span></p></div><img src="${QR}"></div></div>`,
